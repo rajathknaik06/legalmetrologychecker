@@ -1,0 +1,30 @@
+{% extends 'base.html' %}{% block title %}New scan{% endblock %}
+{% block content %}<h3 class="text-navy mb-3"><i class="bi bi-camera"></i> New compliance scan</h3>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+<div class="row g-3">
+ <div class="col-lg-6"><div class="card p-3 h-100"><h6 class="text-navy">1. Product</h6>
+  {% for f in form %}{% if f.name in 'product_name brand category location' %}<div class="mb-2"><label class="form-label small mb-1">{{ f.label }}</label>{{ f }}{{ f.errors }}</div>{% endif %}{% endfor %}
+  <div class="d-flex gap-4 mt-1">{% for f in form %}{% if f.name == 'is_imported' or f.name == 'perishable' %}<div class="form-check">{{ f }} <label class="form-check-label small">{{ f.label }}</label></div>{% endif %}{% endfor %}</div></div></div>
+ <div class="col-lg-6"><div class="card p-3 h-100"><h6 class="text-navy">2. Label photo or listing</h6>
+  <div class="mb-2"><label class="form-label small mb-1">{{ form.image.label }}</label>{{ form.image }}{{ form.image.errors }}<div class="form-text">Flat, well lit, cropped to the principal display panel. On a phone this opens the camera.</div></div>
+  <img id="preview" class="scan-img mb-2 d-none" style="max-height:200px">
+  <div class="mb-2"><label class="form-label small mb-1">{{ form.listing_text.label }}</label>{{ form.listing_text }}</div>
+  <div>{{ form.listing_url.label_tag }}{{ form.listing_url }}</div></div></div>
+ <div class="col-lg-6"><div class="card p-3 h-100"><h6 class="text-navy">3. Size calibration (for font-height check)</h6>
+  <p class="small text-muted mb-2">Rule 7 sets the minimum numeral height from the panel area, so the tool needs the real panel size to convert pixels to millimetres.</p>
+  <div class="mb-2">{{ form.panel_shape.label_tag }}{{ form.panel_shape }}</div>
+  <div class="row g-2"><div class="col">{{ form.panel_width_mm.label_tag }}{{ form.panel_width_mm }}</div><div class="col">{{ form.panel_height_mm.label_tag }}{{ form.panel_height_mm }}</div></div>
+  <div class="mt-2">{{ form.photo_width_mm.label_tag }}{{ form.photo_width_mm }}<div class="form-text">{{ form.photo_width_mm.help_text }}</div></div>
+  {{ form.panel_width_mm.errors }}{{ form.panel_height_mm.errors }}</div></div>
+ <div class="col-lg-6"><div class="card p-3 h-100"><h6 class="text-navy">4. Evidence &amp; notes</h6>
+  <div class="mb-2">{{ form.evidence.label_tag }}{{ form.evidence }}{{ form.evidence.errors }}</div>
+  <div>{{ form.notes.label_tag }}{{ form.notes }}</div></div></div>
+</div>
+<div class="mt-3"><button class="btn btn-navy btn-lg" id="go"><i class="bi bi-search"></i> Scan &amp; check compliance</button> <span id="busy" class="text-muted ms-2 d-none">Reading label (OCR)... this can take 10-30 seconds.</span></div></form>
+{% endblock %}
+{% block scripts %}<script>
+const inp=document.getElementById('id_image'),pv=document.getElementById('preview');
+inp&&inp.addEventListener('change',()=>{if(inp.files[0]){pv.src=URL.createObjectURL(inp.files[0]);pv.classList.remove('d-none')}});
+document.querySelector('form').addEventListener('submit',()=>{document.getElementById('busy').classList.remove('d-none')});
+</script>{% endblock %}

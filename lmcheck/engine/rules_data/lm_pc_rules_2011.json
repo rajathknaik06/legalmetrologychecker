@@ -1,0 +1,56 @@
+{
+  "meta": {
+    "name": "Legal Metrology (Packaged Commodities) Rules, 2011 - rule set",
+    "version": "1.0",
+    "source": "Text of the Rules as amended up to 13 February 2026 (Rule 6, 7, 8, 9, 10, 12, 13, 26). ",
+    "disclaimer": "Automated pre-screening aid. Thresholds and keyword lists below are configurable. Always verify against the current Gazette notification before taking enforcement action."
+  },
+  "tables": {
+    "rule7_table1": {
+      "description": "Rule 7(2) Table I - minimum height of numerals and letters by area A (cm2) of the principal display panel",
+      "rows": [
+        {"max_area_cm2": 50,    "min_height_mm": 1.0, "embossed_min_height_mm": 2.0},
+        {"max_area_cm2": 100,   "min_height_mm": 1.5, "embossed_min_height_mm": 3.0},
+        {"max_area_cm2": 500,   "min_height_mm": 2.5, "embossed_min_height_mm": 4.0},
+        {"max_area_cm2": 2500,  "min_height_mm": 4.0, "embossed_min_height_mm": 6.0},
+        {"max_area_cm2": null,  "min_height_mm": 6.0, "embossed_min_height_mm": 6.0}
+      ]
+    },
+    "pdp_area_factor": {
+      "description": "Rule 7(4): flat pack = full side; cylindrical or other shape = 40 percent",
+      "flat": 1.0, "cylindrical": 0.4, "other": 0.4
+    }
+  },
+  "rules": [
+    {"id": "LM-01", "title": "Name and address of manufacturer / packer / importer", "ref": "Rule 6(1)(a), Rule 10", "severity": "major", "evaluator": "manufacturer_present"},
+    {"id": "LM-02", "title": "Complete address includes PIN code", "ref": "Rule 10(1) Explanation 1", "severity": "major", "evaluator": "address_pin"},
+    {"id": "LM-03", "title": "Importer name and address (imported package)", "ref": "Rule 6(1)(a), Rule 10(1)", "severity": "major", "evaluator": "importer_present", "applies_if": "imported"},
+    {"id": "LM-04", "title": "Country of origin (imported package)", "ref": "Rule 6(1)(aa)", "severity": "major", "evaluator": "country_of_origin", "applies_if": "imported"},
+    {"id": "LM-05", "title": "Common or generic name of the commodity", "ref": "Rule 6(1)(b)", "severity": "major", "evaluator": "generic_name", "params": {"min_ratio": 0.75}},
+    {"id": "LM-06", "title": "Net quantity declared", "ref": "Rule 6(1)(c)", "severity": "major", "evaluator": "net_quantity_present"},
+    {"id": "LM-07", "title": "Net quantity in standard SI unit and correct unit band", "ref": "Rule 13(2), 13(3), 13(5)", "severity": "major", "evaluator": "net_quantity_unit"},
+    {"id": "LM-08", "title": "Net quantity free of misleading qualifiers", "ref": "Rule 12(6), Rule 11(2)", "severity": "major", "evaluator": "net_quantity_qualifiers",
+      "params": {"forbidden": ["approx", "approximately", "about", "minimum", "min.", "not less than", "average", "avg", "when packed"]}},
+    {"id": "LM-09", "title": "Month and year of manufacture / packing", "ref": "Rule 6(1)(d)", "severity": "major", "evaluator": "mfg_date", "applies_if": "not_ecommerce"},
+    {"id": "LM-10", "title": "Best before / use by date (perishable commodity)", "ref": "Rule 6(1)(da)", "severity": "major", "evaluator": "best_before", "applies_if": "perishable"},
+    {"id": "LM-11", "title": "Retail sale price (MRP) declared", "ref": "Rule 6(1)(e)", "severity": "major", "evaluator": "mrp_present"},
+    {"id": "LM-12", "title": "MRP states 'inclusive of all taxes' in Indian currency", "ref": "Rule 6(1)(e), Rule 2(m)", "severity": "major", "evaluator": "mrp_inclusive"},
+    {"id": "LM-13", "title": "No 'taxes extra' / conflicting MRP wording", "ref": "Rule 2(m), Rule 6(1)(e), Rule 6(3)", "severity": "major", "evaluator": "mrp_misleading",
+      "params": {"forbidden_patterns": ["(?:local\\s*)?taxes?\\s*extra", "plus\\s*(?:local\\s*)?taxes?", "excl(?:usive|\\.)?\\s*(?:of\\s*)?(?:all\\s*)?taxes?", "extra\\s*taxes?"]}},
+    {"id": "LM-14", "title": "Consumer care details (telephone and e-mail)", "ref": "Rule 6(2)", "severity": "major", "evaluator": "consumer_care"},
+    {"id": "LM-15", "title": "Unit sale price declared", "ref": "Rule 6(11)", "severity": "minor", "evaluator": "unit_price"},
+    {"id": "LM-16", "title": "Minimum height of numerals (Table I)", "ref": "Rule 7(2), 7(4)", "severity": "major", "evaluator": "font_height", "requires_image": true,
+      "params": {"measurement_tolerance": 0.10}},
+    {"id": "LM-17", "title": "Free space around net quantity declaration", "ref": "Rule 8(1) proviso", "severity": "minor", "evaluator": "net_quantity_spacing", "requires_image": true},
+    {"id": "LM-18", "title": "Contrast of MRP and net quantity numerals", "ref": "Rule 9(1)(b)", "severity": "minor", "evaluator": "contrast", "requires_image": true,
+      "params": {"min_contrast_ratio": 3.0}},
+    {"id": "LM-19", "title": "Legibility of declarations (OCR confidence)", "ref": "Rule 9(1)(a)", "severity": "minor", "evaluator": "legibility", "requires_image": true,
+      "params": {"min_mean_confidence": 60}},
+    {"id": "LM-20", "title": "Possible exemption (very small / very large package)", "ref": "Rule 3, Rule 26(a)", "severity": "minor", "evaluator": "exemption_notice"}
+  ],
+  "category_notes": {
+    "Food": "For food articles the Food Safety and Standards Act and its rules also apply (Rule 6(1)(a) Expl. III, 6(1)(d) provisos). Date checks accept manufacture/packing or best-before/use-by.",
+    "Cosmetics": "For cosmetics the Drugs and Cosmetics Rules, 1945 apply for the manufacture date (Rule 6(1)(d) proviso).",
+    "Electronics": "For electronic products declarations may refer to a QR code (Rule 6(1) provisos). QR codes are not decoded by this prototype."
+  }
+}

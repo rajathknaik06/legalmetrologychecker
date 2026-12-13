@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% load lm_extras %}{% block title %}Scan repository{% endblock %}
+{% block content %}<div class="d-flex justify-content-between align-items-center mb-3"><h3 class="text-navy mb-0"><i class="bi bi-folder2-open"></i> Scan repository <small class="text-muted fs-6">({{ total }})</small></h3>
+<a class="btn btn-outline-success btn-sm" href="{% url 'scan_export_csv' %}?{{ qs }}"><i class="bi bi-filetype-csv"></i> Export CSV</a></div>
+<form class="card p-3 mb-3"><div class="row g-2">
+ <div class="col-md-3"><input name="q" class="form-control form-control-sm" placeholder="Search product, brand, text, location" value="{{ request.GET.q }}"></div>
+ <div class="col-md-2"><select name="status" class="form-select form-select-sm"><option value="">Any verdict</option>{% for v,l in statuses %}<option value="{{ v }}" {% if request.GET.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+ <div class="col-md-2"><select name="category" class="form-select form-select-sm"><option value="">Any category</option>{% for v,l in categories %}<option value="{{ v }}" {% if request.GET.category == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+ <div class="col-md-2"><input type="date" name="date_from" class="form-control form-control-sm" value="{{ request.GET.date_from }}"></div>
+ <div class="col-md-2"><input type="date" name="date_to" class="form-control form-control-sm" value="{{ request.GET.date_to }}"></div>
+ <div class="col-md-1"><button class="btn btn-navy btn-sm w-100">Go</button></div></div></form>
+<div class="card p-2"><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Ref</th><th>Date</th><th>Product</th><th>Category</th><th>Verdict</th><th>Score</th><th>Violations</th><th>Inspector</th></tr></thead><tbody>
+{% for s in page %}<tr><td><a href="{% url 'scan_detail' s.pk %}">{{ s.reference }}</a></td><td>{{ s.created_at|date:"d M Y" }}</td><td>{{ s.product.name }}<div class="small text-muted">{{ s.product.brand }}</div></td><td>{{ s.product.get_category_display }}</td>
+<td><span class="badge {{ s.status|badge }}">{{ s.status|status_label }}</span></td><td>{{ s.score }}%</td><td>{{ s.fail_count }}</td><td>{{ s.inspector.username|default:"-" }}</td></tr>
+{% empty %}<tr><td colspan="8" class="text-center text-muted py-4">No scans match.</td></tr>{% endfor %}</tbody></table></div></div>{% include 'partials/pager.html' %}{% endblock %}

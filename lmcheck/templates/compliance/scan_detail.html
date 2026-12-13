@@ -1,0 +1,53 @@
+{% extends 'base.html' %}{% load lm_extras %}{% block title %}{{ scan.reference }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+ <div><h3 class="text-navy mb-0">{{ scan.product.name }} {% if scan.product.brand %}<small class="text-muted">&middot; {{ scan.product.brand }}</small>{% endif %}</h3>
+  <div class="text-muted small">{{ scan.reference }} &middot; {{ scan.created_at|date:"d M Y, H:i" }} &middot; {{ scan.product.get_category_display }}{% if scan.location %} &middot; {{ scan.location }}{% endif %} &middot; <a href="{% url 'product_detail' scan.product.pk %}">scan history</a></div></div>
+ <div class="d-flex gap-2"><a class="btn btn-outline-danger btn-sm" href="{% url 'scan_pdf' scan.pk %}"><i class="bi bi-file-earmark-pdf"></i> PDF report</a>
+  <a class="btn btn-outline-primary btn-sm" href="{% url 'scan_docx' scan.pk %}"><i class="bi bi-file-earmark-word"></i> Word (editable)</a>
+  {% if is_admin_role %}<form method="post" action="{% url 'scan_delete' scan.pk %}" onsubmit="return confirm('Delete this scan?')">{% csrf_token %}<button class="btn btn-outline-secondary btn-sm"><i class="bi bi-trash"></i></button></form>{% endif %}</div></div>
+
+<div class="verdict {{ scan.status }} mb-3 d-flex flex-wrap justify-content-between align-items-center">
+ <div><div class="small text-uppercase opacity-75">Verdict</div><div class="fs-3 fw-bold">{{ scan.status|status_label }}</div></div>
+ <div class="text-end"><div class="fs-4 fw-bold">{{ scan.score }}% compliance score</div><div>{{ scan.fail_count }} violation(s) &middot; {{ scan.warn_count }} to review</div></div></div>
+
+<div class="row g-3">
+ <div class="col-lg-5"><div class="card p-3">
+  <ul class="nav nav-tabs mb-2" role="tablist">
+   {% if scan.annotated %}<li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#t-ann">Annotated</button></li>{% endif %}
+   {% if scan.image %}<li class="nav-item"><button class="nav-link {% if not scan.annotated %}active{% endif %}" data-bs-toggle="tab" data-bs-target="#t-orig">Original</button></li>{% endif %}
+   <li class="nav-item"><button class="nav-link {% if not scan.image %}active{% endif %}" data-bs-toggle="tab" data-bs-target="#t-ev">Evidence ({{ scan.evidence.count }})</button></li></ul>
+  <div class="tab-content">
+   {% if scan.annotated %}<div class="tab-pane fade show active" id="t-ann"><img class="scan-img" src="{{ scan.annotated.url }}"><div class="small text-muted mt-1">Green = pass &middot; red = fail &middot; amber = warning &middot; blue = review</div></div>{% endif %}
+   {% if scan.image %}<div class="tab-pane fade {% if not scan.annotated %}show active{% endif %}" id="t-orig"><img class="scan-img" src="{{ scan.image.url }}"></div>{% endif %}
+   <div class="tab-pane fade {% if not scan.image %}show active{% endif %}" id="t-ev">
+    <div class="row g-2">{% for e in scan.evidence.all %}<div class="col-6"><a href="{{ e.image.url }}" target="_blank"><img class="scan-img" src="{{ e.image.url }}"></a><div class="small text-muted">{{ e.caption }}</div></div>{% empty %}<div class="text-muted small">No evidence attached.</div>{% endfor %}</div>
+    {% if can_scan %}<form method="post" enctype="multipart/form-data" action="{% url 'add_evidence' scan.pk %}" class="mt-2">{% csrf_token %}<input type="file" name="evidence" accept="image/*" multiple class="form-control form-control-sm mb-1"><input name="caption" class="form-control form-control-sm mb-1" placeholder="Caption (optional)"><button class="btn btn-sm btn-navy">Attach</button></form>{% endif %}</div></div></div></div>
+
+ <div class="col-lg-7"><div class="card p-3 mb-3"><h6 class="text-navy">Declarations extracted</h6><table class="table table-sm kv mb-0">
+   <tr><td>MRP</td><td>{% if ex.mrp.found %}Rs. {{ ex.mrp.amount }} {% if ex.mrp.inclusive_taxes %}<span class="badge bg-success">incl. taxes</span>{% else %}<span class="badge bg-danger">no 'incl. of all taxes'</span>{% endif %}{% else %}<span class="text-danger">not found</span>{% endif %}</td></tr>
+   <tr><td>Net quantity</td><td>{% if ex.net_quantity.found %}{{ ex.net_quantity.value_str }} {{ ex.net_quantity.unit_raw }}{% else %}<span class="text-danger">not found</span>{% endif %}</td></tr>
+   <tr><td>Month / year of manufacture</td><td>{{ ex.dates.mfg.date|default:"not found" }}</td></tr>
+   <tr><td>Manufacturer / packer</td><td>{% if ex.manufacturer.found %}{{ ex.manufacturer.block }}{% else %}<span class="text-danger">not found</span>{% endif %}</td></tr>
+   <tr><td>Consumer care</td><td>{% for p in ex.care.phones|slice:":2" %}{{ p }} {% endfor %}{% for e in ex.care.emails|slice:":2" %}{{ e }} {% endfor %}{% if not ex.care.phones and not ex.care.emails %}<span class="text-danger">not found</span>{% endif %}</td></tr>
+   <tr><td>OCR</td><td>{{ scan.ocr_backend|default:"-" }}, mean confidence {{ scan.ocr_confidence|floatformat:0 }}%</td></tr></table></div>
+  {% if history %}<div class="card p-3"><h6 class="text-navy">Earlier scans of this product</h6>{% for h in history %}<div class="d-flex justify-content-between small border-top py-1"><a href="{% url 'scan_detail' h.pk %}">{{ h.reference }} &middot; {{ h.created_at|date:"d M Y" }}</a><span class="badge {{ h.status|badge }}">{{ h.status|status_label }}</span></div>{% endfor %}</div>{% endif %}</div></div>
+
+<h5 class="text-navy mt-4">Checks</h5>
+{% for c in checks %}{% with st=c.effective_status %}
+<div class="check-row {{ st }}"><div class="d-flex justify-content-between flex-wrap gap-2">
+ <div><span class="badge {{ st|badge }}">{{ st|status_label }}</span> <b>{{ c.rule_id }}</b> {{ c.title }} <span class="text-muted small">&middot; {{ c.ref }}{% if c.severity == 'minor' %} &middot; minor{% endif %}</span></div>
+ {% if can_scan %}<a class="small" data-bs-toggle="collapse" href="#ov{{ c.pk }}">inspector decision</a>{% endif %}</div>
+ <div class="small mt-1">{{ c.message }}{% if c.found %} <span class="text-muted">[{{ c.found }}]</span>{% endif %}</div>
+ {% if c.override_status %}<div class="small mt-1 text-primary"><i class="bi bi-person-check"></i> Inspector: {{ c.get_override_status_display }}{% if c.override_note %} - {{ c.override_note }}{% endif %} (automatic result: {{ c.status|status_label }})</div>{% endif %}
+ {% if can_scan %}<div class="collapse mt-2" id="ov{{ c.pk }}"><form method="post" action="{% url 'check_override' scan.pk c.pk %}" class="row g-2">{% csrf_token %}
+  <div class="col-md-4"><select name="override_status" class="form-select form-select-sm">{% for v,l in override_choices %}<option value="{{ v }}" {% if v == c.override_status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="col-md-6"><input name="override_note" class="form-control form-control-sm" placeholder="Reason / remark" value="{{ c.override_note }}"></div>
+  <div class="col-md-2"><button class="btn btn-sm btn-navy w-100">Save</button></div></form></div>{% endif %}</div>{% endwith %}{% endfor %}
+
+{% if can_scan %}<div class="card p-3 mt-4"><h6 class="text-navy">Correct OCR text &amp; re-evaluate</h6>
+<p class="small text-muted">If OCR misread something, fix the text below and re-run. Pixel-based checks (font height, spacing, contrast) keep using the original measurements.</p>
+<form method="post" action="{% url 'scan_rerun' scan.pk %}">{% csrf_token %}<textarea name="ocr_text" rows="9" class="form-control ocr-box mb-2">{{ scan.ocr_text }}</textarea>
+<label class="form-label small">Inspector notes</label><textarea name="notes" rows="2" class="form-control mb-2">{{ scan.notes }}</textarea><button class="btn btn-navy"><i class="bi bi-arrow-repeat"></i> Re-evaluate</button></form></div>
+{% elif scan.notes %}<div class="card p-3 mt-4"><h6 class="text-navy">Inspector notes</h6>{{ scan.notes|linebreaksbr }}</div>{% endif %}
+{% endblock %}

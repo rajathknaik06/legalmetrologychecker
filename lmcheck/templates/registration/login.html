@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block title %}Login{% endblock %}
+{% block content %}<div class="row justify-content-center"><div class="col-md-5 col-lg-4"><div class="card p-4 mt-4">
+<h4 class="text-navy"><i class="bi bi-shield-lock"></i> Sign in</h4><p class="text-muted small">Authorised officials only. Accounts are created by the administrator.</p>
+<form method="post">{% csrf_token %}{% if form.errors %}<div class="alert alert-danger py-2">Incorrect username or password.</div>{% endif %}
+<div class="mb-3"><label class="form-label">Username</label><input name="username" class="form-control" autofocus required></div>
+<div class="mb-3"><label class="form-label">Password</label><input type="password" name="password" class="form-control" required></div>
+<input type="hidden" name="next" value="{{ next }}"><button class="btn btn-navy w-100">Login</button></form></div></div></div>{% endblock %}

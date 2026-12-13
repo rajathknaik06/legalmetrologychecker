@@ -1,0 +1,3 @@
+# Optional higher-accuracy OCR backend (set OCR_BACKEND=paddle). Not required; Tesseract is the default.
+paddlepaddle
+paddleocr

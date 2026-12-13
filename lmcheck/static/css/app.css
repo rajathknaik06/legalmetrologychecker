@@ -1,0 +1,16 @@
+:root{--navy:#0b3c5d;--teal:#0f8b8d;--saffron:#e08a00;--bg:#f4f7fa}
+body{background:var(--bg);font-size:.97rem}
+.navbar{background:var(--navy)}
+.brand-mark{color:#ffb84d}
+.card{border:0;border-radius:.9rem;box-shadow:0 2px 10px rgba(11,60,93,.08)}
+.btn-navy{background:var(--navy);color:#fff}.btn-navy:hover{background:#082b43;color:#fff}
+.text-navy{color:var(--navy)}
+.stat .value{font-size:2rem;font-weight:800;color:var(--navy)}
+.verdict{border-radius:1rem;padding:1.1rem 1.4rem;color:#fff}
+.verdict.COMPLIANT{background:#1e8449}.verdict.NON_COMPLIANT{background:#c0392b}.verdict.NEEDS_REVIEW{background:#d68910}
+.check-row.FAIL{border-left:5px solid #dc3545}.check-row.WARN{border-left:5px solid #ffc107}.check-row.REVIEW{border-left:5px solid #0dcaf0}
+.check-row.PASS{border-left:5px solid #198754}.check-row.NA{border-left:5px solid #adb5bd;opacity:.75}
+.check-row{background:#fff;border-radius:.6rem;padding:.7rem 1rem;margin-bottom:.5rem}
+.scan-img{max-width:100%;border-radius:.6rem;border:1px solid #dde3ea}
+.ocr-box{font-family:Consolas,monospace;font-size:.85rem}
+.kv td:first-child{font-weight:600;width:38%;color:#355}

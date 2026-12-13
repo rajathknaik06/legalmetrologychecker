@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% load lm_extras %}{% block title %}Products{% endblock %}
+{% block content %}<h3 class="text-navy mb-3"><i class="bi bi-box-seam"></i> Scanned products</h3>
+<form class="mb-3"><div class="input-group" style="max-width:420px"><input name="q" class="form-control" placeholder="Search product or brand" value="{{ request.GET.q }}"><button class="btn btn-navy">Search</button></div></form>
+<div class="card p-2"><table class="table table-hover mb-0"><thead><tr><th>Product</th><th>Brand</th><th>Category</th><th>Scans</th><th>Latest verdict</th></tr></thead><tbody>
+{% for p in page %}<tr><td><a href="{% url 'product_detail' p.pk %}">{{ p.name }}</a></td><td>{{ p.brand }}</td><td>{{ p.get_category_display }}</td><td>{{ p.n_scans }}</td><td>{% with s=p.latest_scan %}{% if s %}<span class="badge {{ s.status|badge }}">{{ s.status|status_label }}</span>{% endif %}{% endwith %}</td></tr>
+{% empty %}<tr><td colspan="5" class="text-center text-muted py-4">No products yet.</td></tr>{% endfor %}</tbody></table></div>{% include 'partials/pager.html' %}{% endblock %}

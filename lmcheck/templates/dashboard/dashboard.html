@@ -1,0 +1,29 @@
+{% extends 'base.html' %}{% load lm_extras %}{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2"><h3 class="text-navy mb-0"><i class="bi bi-speedometer2"></i> Enforcement dashboard</h3>
+<form class="d-flex gap-2"><select name="category" class="form-select form-select-sm"><option value="">All categories</option>{% for v,l in categories %}<option value="{{ v }}" {% if filters.category == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+<input type="date" name="date_from" class="form-control form-control-sm" value="{{ filters.date_from }}"><input type="date" name="date_to" class="form-control form-control-sm" value="{{ filters.date_to }}"><button class="btn btn-navy btn-sm">Apply</button></form></div>
+<div class="row g-3 mb-3">
+ {% include 'partials/stat.html' with label='Products scanned' value=total icon='bi-upc-scan' %}
+ {% include 'partials/stat.html' with label='Compliance rate' value=rate suffix='%' icon='bi-patch-check' %}
+ {% include 'partials/stat.html' with label='Non-compliant' value=non_compliant icon='bi-exclamation-octagon' %}
+ {% include 'partials/stat.html' with label='Needs review' value=needs_review icon='bi-hourglass-split' %}</div>
+<div class="row g-3">
+ <div class="col-lg-4"><div class="card p-3 h-100"><h6 class="text-navy">Verdicts</h6><canvas id="cStatus" height="230"></canvas></div></div>
+ <div class="col-lg-8"><div class="card p-3 h-100"><h6 class="text-navy">Inspections per day</h6><canvas id="cDay" height="120"></canvas></div></div>
+ <div class="col-lg-7"><div class="card p-3 h-100"><h6 class="text-navy">Most frequent violations</h6><canvas id="cViol" height="140"></canvas></div></div>
+ <div class="col-lg-5"><div class="card p-3 h-100"><h6 class="text-navy">By product category</h6><canvas id="cCat" height="160"></canvas></div></div>
+ <div class="col-lg-6"><div class="card p-3 h-100"><h6 class="text-navy">Products with most non-compliant scans</h6>
+  {% for b in brands %}<div class="d-flex justify-content-between border-top py-1"><a href="{% url 'product_detail' b.product__id %}">{{ b.product__name }} <span class="text-muted small">{{ b.product__brand }}</span></a><span class="badge bg-danger">{{ b.n }}</span></div>{% empty %}<div class="text-muted small">None.</div>{% endfor %}
+  <h6 class="text-navy mt-3">Inspector activity</h6>{% for i in inspectors %}<div class="d-flex justify-content-between small border-top py-1"><span>{{ i.inspector__username|default:"-" }}</span><span>{{ i.n }} scans</span></div>{% endfor %}</div></div>
+ <div class="col-lg-6"><div class="card p-3 h-100"><h6 class="text-navy">Recent inspections</h6>
+  {% for s in recent %}<div class="d-flex justify-content-between align-items-center border-top py-1"><a href="{% url 'scan_detail' s.pk %}">{{ s.product.name }}</a><span><span class="small text-muted me-2">{{ s.created_at|date:"d M" }}</span><span class="badge {{ s.status|badge }}">{{ s.status|status_label }}</span></span></div>{% empty %}<div class="text-muted small">No scans yet.</div>{% endfor %}
+  <a href="{% url 'scan_list' %}" class="small mt-2">View repository &rarr;</a></div></div></div>
+{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>{{ chart|json_script:"cd" }}
+<script>const d=JSON.parse(document.getElementById('cd').textContent);const G='#1e8449',R='#c0392b',A='#d68910';
+new Chart('cStatus',{type:'doughnut',data:{labels:['Compliant','Non-compliant','Needs review'],datasets:[{data:d.status,backgroundColor:[G,R,A]}]}});
+new Chart('cDay',{type:'bar',data:{labels:d.day_labels,datasets:[{label:'Compliant',data:d.day_c,backgroundColor:G},{label:'Non-compliant',data:d.day_n,backgroundColor:R},{label:'Needs review',data:d.day_r,backgroundColor:A}]},options:{scales:{x:{stacked:true},y:{stacked:true,beginAtZero:true,ticks:{precision:0}}}}});
+new Chart('cViol',{type:'bar',data:{labels:d.viol_labels,datasets:[{label:'Violations',data:d.viol_vals,backgroundColor:R}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{ticks:{precision:0}}}}});
+new Chart('cCat',{type:'bar',data:{labels:d.cat_labels,datasets:[{label:'Scans',data:d.cat_total,backgroundColor:'#0b3c5d'},{label:'Non-compliant',data:d.cat_bad,backgroundColor:R}]},options:{scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+</script>{% endblock %}
